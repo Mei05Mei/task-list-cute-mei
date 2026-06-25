@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500;600&family=Rajdhani:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 36px 16px 48px;
+      transition: background 0.3s;
+    }
+    #theme-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+      justify-content: center;
+      max-width: 440px;
+    }
+    .theme-btn {
+      background: transparent;
+      border: 1.5px solid rgba(128,128,128,0.25);
+      border-radius: 24px;
+      padding: 6px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      font-weight: 400;
+      transition: all 0.2s ease;
+    }
+    #card {
+      padding: 32px 28px;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 380px;
+      border-width: 1.5px;
+      border-style: solid;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      line-height: 1.3;
+    }
+    #input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    #task-input {
+      flex: 1;
+      padding: 10px 14px;
+      border-width: 1.5px;
+      border-style: solid;
+      border-radius: 12px;
+      outline: none;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    #add-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      transition: background 0.2s;
+    }
+    #divider {
+      height: 1px;
+      margin-bottom: 16px;
+      opacity: 0.6;
+    }
+    #task-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border-left-width: 4px;
+      border-left-style: solid;
+      transition: all 0.2s;
+    }
+    .task-text {
+      flex: 1;
+      font-size: 14px;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      user-select: none;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+    .task-text.completed {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 3px 5px;
+      transition: opacity 0.2s;
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+    .icon-btn:hover { opacity: 1; }
+    .edit-input {
+      flex: 1;
+      padding: 5px 9px;
+      border-width: 1.5px;
+      border-style: solid;
+      border-radius: 8px;
+      outline: none;
+      font-size: 13px;
+    }
+    .save-btn {
+      border: none;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .cancel-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    #footer {
+      text-align: center;
+      font-size: 12px;
+      margin-top: 16px;
+      letter-spacing: 0.5px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+<div id="theme-selector"></div>
+<div id="card">
+  <h2 id="title"></h2>
+  <div id="input-area">
+    <input type="text" id="task-input" placeholder="Add a new task…" />
+    <button id="add-btn" onclick="addTask()">Add</button>
+  </div>
+  <div id="divider"></div>
+  <ul id="task-list"></ul>
+  <p id="footer" style="display:none"></p>
+</div>
+
+<script>
+  const THEMES = {
+    cute: {
+      label: "🌸 Original",
+      bg: "#fce4ec",
+      cardBg: "#ffffff",
+      cardBorder: "#f48fb1",
+      titleColor: "#e91e63",
+      accentBg: "#f06292",
+      accentHover: "#e91e63",
+      accentText: "#ffffff",
+      itemBg: "#fff0f5",
+      itemBorder: "#f48fb1",
+      inputBg: "#ffffff",
+      inputBorder: "#f8bbd0",
+      inputFocus: "#f06292",
+      completedColor: "#bdbdbd",
+      deleteBtnColor: "#ef5350",
+      editBtnColor: "#f06292",
+      pendingIcon: "🐾",
+      completedIcon: "✨",
+      titlePrefix: "🌸",
+      titleSuffix: "🌸",
+      font: "'Comic Neue', 'Comic Sans MS', cursive",
+      textColor: "#4a2040",
+      subtextColor: "#ce93d8",
+      selectorActiveBg: "#fce4ec",
+      selectorActiveBorder: "#f06292",
+      selectorActiveText: "#c2185b",
+      selectorInactiveText: "#888",
+      boxShadow: "0 8px 32px rgba(240,98,146,0.18)",
+    },
+    rafayel: {
+      label: "🌊 Rafayel",
+      bg: "linear-gradient(145deg,#e8e0f8 0%,#dce8f8 40%,#d8eef2 80%,#e4f2ee 100%)",
+      cardBg: "rgba(255,252,255,0.88)",
+      cardBorder: "#b39ddb",
+      titleColor: "#5c35a0",
+      accentBg: "#7e57c2",
+      accentHover: "#5e35b1",
+      accentText: "#ffffff",
+      itemBg: "rgba(126,87,194,0.07)",
+      itemBorder: "#b39ddb",
+      inputBg: "rgba(255,255,255,0.85)",
+      inputBorder: "#ce93d8",
+      inputFocus: "#7e57c2",
+      completedColor: "#ab8fd4",
+      deleteBtnColor: "#ab47bc",
+      editBtnColor: "#7e57c2",
+      pendingIcon: "🪸",
+      completedIcon: "🐚",
+      titlePrefix: "🌊",
+      titleSuffix: "🪸",
+      font: "'Cormorant Garamond', Georgia, serif",
+      textColor: "#3a1f6e",
+      subtextColor: "#9e7ccc",
+      selectorActiveBg: "rgba(126,87,194,0.12)",
+      selectorActiveBorder: "#7e57c2",
+      selectorActiveText: "#5c35a0",
+      selectorInactiveText: "#7e6a9a",
+      boxShadow: "0 8px 40px rgba(126,87,194,0.18)",
+    },
+    sylus: {
+      label: "🐦‍⬛ Sylus",
+      bg: "linear-gradient(145deg,#0d0000 0%,#1c0505 50%,#0d0a00 100%)",
+      cardBg: "rgba(18,4,4,0.97)",
+      cardBorder: "#7f0000",
+      titleColor: "#d4af37",
+      accentBg: "#7f0000",
+      accentHover: "#5c0000",
+      accentText: "#d4af37",
+      itemBg: "rgba(127,0,0,0.10)",
+      itemBorder: "#4a0000",
+      inputBg: "rgba(255,255,255,0.05)",
+      inputBorder: "rgba(212,175,55,0.25)",
+      inputFocus: "#d4af37",
+      completedColor: "#7a6020",
+      deleteBtnColor: "#d4af37",
+      editBtnColor: "#d4af37",
+      pendingIcon: "🐦‍⬛",
+      completedIcon: "✨",
+      titlePrefix: "🐦‍⬛",
+      titleSuffix: "🐦‍⬛",
+      font: "'Cinzel', Georgia, serif",
+      textColor: "#f5e6c8",
+      subtextColor: "#8a7a4a",
+      selectorActiveBg: "rgba(127,0,0,0.28)",
+      selectorActiveBorder: "#7f0000",
+      selectorActiveText: "#d4af37",
+      selectorInactiveText: "#7a6a4a",
+      boxShadow: "0 8px 40px rgba(0,0,0,0.7)",
+    },
+    zayne: {
+      label: "❄️ Zayne",
+      bg: "linear-gradient(145deg,#e8f4ff 0%,#f2f8ff 50%,#e0f0ff 100%)",
+      cardBg: "rgba(255,255,255,0.92)",
+      cardBorder: "#90caf9",
+      titleColor: "#0d47a1",
+      accentBg: "#1565c0",
+      accentHover: "#0d47a1",
+      accentText: "#ffffff",
+      itemBg: "rgba(21,101,192,0.05)",
+      itemBorder: "#90caf9",
+      inputBg: "#ffffff",
+      inputBorder: "#bbdefb",
+      inputFocus: "#1565c0",
+      completedColor: "#78a8cc",
+      deleteBtnColor: "#1565c0",
+      editBtnColor: "#1565c0",
+      pendingIcon: "❄️",
+      completedIcon: "✨",
+      titlePrefix: "❄️",
+      titleSuffix: "❄️",
+      font: "'Raleway', 'Trebuchet MS', sans-serif",
+      textColor: "#0a2540",
+      subtextColor: "#5a8aaa",
+      selectorActiveBg: "rgba(21,101,192,0.08)",
+      selectorActiveBorder: "#1565c0",
+      selectorActiveText: "#0d47a1",
+      selectorInactiveText: "#5a7a9a",
+      boxShadow: "0 8px 40px rgba(21,101,192,0.12)",
+    },
+    xavier: {
+      label: "⚔️ Xavier",
+      bg: "linear-gradient(145deg,#fffde7 0%,#fffff8 50%,#fef9e2 100%)",
+      cardBg: "rgba(255,255,250,0.96)",
+      cardBorder: "#c8a800",
+      titleColor: "#7a5800",
+      accentBg: "#c8a800",
+      accentHover: "#9e8200",
+      accentText: "#ffffff",
+      itemBg: "rgba(200,168,0,0.05)",
+      itemBorder: "#e0c840",
+      inputBg: "#ffffff",
+      inputBorder: "#f0d860",
+      inputFocus: "#c8a800",
+      completedColor: "#a89040",
+      deleteBtnColor: "#c8a800",
+      editBtnColor: "#c8a800",
+      pendingIcon: "⚔️",
+      completedIcon: "✨",
+      titlePrefix: "⚔️",
+      titleSuffix: "🌟",
+      font: "'Playfair Display', 'Palatino Linotype', Georgia, serif",
+      textColor: "#3a2800",
+      subtextColor: "#9a8040",
+      selectorActiveBg: "rgba(200,168,0,0.10)",
+      selectorActiveBorder: "#c8a800",
+      selectorActiveText: "#7a5800",
+      selectorInactiveText: "#8a7040",
+      boxShadow: "0 8px 40px rgba(200,168,0,0.14)",
+    },
+    caleb: {
+      label: "🛩️ Caleb",
+      bg: "linear-gradient(145deg,#050510 0%,#080820 40%,#060618 70%,#0a0a24 100%)",
+      cardBg: "rgba(6,6,22,0.97)",
+      cardBorder: "#1a3060",
+      titleColor: "#60a8e0",
+      accentBg: "#1a3a70",
+      accentHover: "#102860",
+      accentText: "#90c8f0",
+      itemBg: "rgba(26,58,112,0.14)",
+      itemBorder: "#1a3060",
+      inputBg: "rgba(255,255,255,0.05)",
+      inputBorder: "rgba(96,168,224,0.25)",
+      inputFocus: "#60a8e0",
+      completedColor: "#2a4a6a",
+      deleteBtnColor: "#60a8e0",
+      editBtnColor: "#60a8e0",
+      pendingIcon: "🛩️",
+      completedIcon: "🍎",
+      titlePrefix: "🛩️",
+      titleSuffix: "🛩️",
+      font: "'Rajdhani', 'Arial', sans-serif",
+      textColor: "#c0daf2",
+      subtextColor: "#3a6080",
+      selectorActiveBg: "rgba(26,58,112,0.30)",
+      selectorActiveBorder: "#1a3060",
+      selectorActiveText: "#60a8e0",
+      selectorInactiveText: "#3a6080",
+      boxShadow: "0 8px 48px rgba(0,0,0,0.8)",
+    },
+  };
+
+  const THEME_ORDER = ["cute","rafayel","sylus","zayne","xavier","caleb"];
+  let activeTheme = localStorage.getItem("myTasksTheme") || "cute";
+  let tasks = [];
+  let editingId = null;
+
+  function loadTasks() {
+    try { tasks = JSON.parse(localStorage.getItem("myTasks_" + activeTheme)) || []; }
+    catch { tasks = []; }
+  }
+
+  function saveTasks() {
+    localStorage.setItem("myTasks_" + activeTheme, JSON.stringify(tasks));
+  }
+
+  function applyTheme() {
+    const t = THEMES[activeTheme];
+    document.body.style.fontFamily = t.font;
+    document.body.style.color = t.textColor;
+    document.body.style.background = t.bg;
+
+    const card = document.getElementById("card");
+    card.style.background = t.cardBg;
+    card.style.borderColor = t.cardBorder;
+    card.style.boxShadow = t.boxShadow;
+
+    const title = document.getElementById("title");
+    title.style.color = t.titleColor;
+    title.style.fontFamily = t.font;
+    title.textContent = t.titlePrefix + "\u2002My Tasks\u2002" + t.titleSuffix;
+
+    const input = document.getElementById("task-input");
+    input.style.background = t.inputBg;
+    input.style.borderColor = t.inputBorder;
+    input.style.color = t.textColor;
+    input.style.fontFamily = t.font;
+    input.onfocus = () => input.style.borderColor = t.inputFocus;
+    input.onblur  = () => input.style.borderColor = t.inputBorder;
+
+    const addBtn = document.getElementById("add-btn");
+    addBtn.style.background = t.accentBg;
+    addBtn.style.color = t.accentText;
+    addBtn.style.fontFamily = t.font;
+    addBtn.onmouseenter = () => addBtn.style.background = t.accentHover;
+    addBtn.onmouseleave = () => addBtn.style.background = t.accentBg;
+
+    document.getElementById("divider").style.background =
+      "linear-gradient(to right, transparent, " + t.cardBorder + ", transparent)";
+    document.getElementById("footer").style.color = t.subtextColor;
+
+    const selector = document.getElementById("theme-selector");
+    selector.innerHTML = "";
+    THEME_ORDER.forEach(key => {
+      const btn = document.createElement("button");
+      btn.className = "theme-btn";
+      btn.textContent = THEMES[key].label;
+      const isActive = key === activeTheme;
+      const th = THEMES[key];
+      btn.style.fontFamily = t.font;
+      if (isActive) {
+        btn.style.background    = th.selectorActiveBg;
+        btn.style.borderColor   = th.selectorActiveBorder;
+        btn.style.color         = th.selectorActiveText;
+        btn.style.fontWeight    = "600";
+      } else {
+        btn.style.color       = t.selectorInactiveText;
+        btn.style.borderColor = "rgba(128,128,128,0.25)";
+      }
+      btn.onclick = () => {
+        activeTheme = key;
+        localStorage.setItem("myTasksTheme", key);
+        loadTasks();
+        applyTheme();
+        render();
+      };
+      selector.appendChild(btn);
+    });
+  }
+
+  function render() {
+    const t = THEMES[activeTheme];
+    const list   = document.getElementById("task-list");
+    const footer = document.getElementById("footer");
+    list.innerHTML = "";
+
+    if (tasks.length === 0) {
+      const li = document.createElement("li");
+      li.style.cssText = "text-align:center;padding:24px 0;font-size:14px;font-style:italic;letter-spacing:0.3px;color:" + t.subtextColor;
+      li.textContent = "No tasks yet — add one above";
+      list.appendChild(li);
+      footer.style.display = "none";
+      return;
+    }
+
+    footer.style.display = "block";
+    footer.textContent =
+      tasks.filter(x => !x.completed).length + " remaining · " +
+      tasks.filter(x =>  x.completed).length + " done";
+
+    tasks.forEach(task => {
+      const li = document.createElement("li");
+      li.className = "task-item";
+      li.style.background     = task.completed ? "transparent" : t.itemBg;
+      li.style.borderLeftColor = task.completed ? t.completedColor : t.itemBorder;
+      li.style.opacity        = task.completed ? "0.65" : "1";
+
+      if (editingId === task.id) {
+        const editInput = document.createElement("input");
+        editInput.type = "text";
+        editInput.className = "edit-input";
+        editInput.value = task.text;
+        editInput.style.background  = t.inputBg;
+        editInput.style.borderColor = t.inputFocus;
+        editInput.style.color       = t.textColor;
+        editInput.style.fontFamily  = t.font;
+        editInput.onkeydown = e => {
+          if (e.key === "Enter")  saveEdit(task.id, editInput.value);
+          if (e.key === "Escape") cancelEdit();
+        };
+        setTimeout(() => editInput.focus(), 0);
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "save-btn";
+        saveBtn.textContent = "✓";
+        saveBtn.style.background = t.accentBg;
+        saveBtn.style.color = t.accentText;
+        saveBtn.onclick = () => saveEdit(task.id, editInput.value);
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.className = "cancel-btn";
+        cancelBtn.textContent = "✕";
+        cancelBtn.style.color = t.subtextColor;
+        cancelBtn.onclick = cancelEdit;
+
+        li.appendChild(editInput);
+        li.appendChild(saveBtn);
+        li.appendChild(cancelBtn);
+      } else {
+        const span = document.createElement("span");
+        span.className = "task-text" + (task.completed ? " completed" : "");
+        span.style.color = task.completed ? t.completedColor : t.textColor;
+        span.textContent = (task.completed ? t.completedIcon : t.pendingIcon) + " " + task.text;
+        span.onclick = () => toggleTask(task.id);
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "icon-btn";
+        editBtn.textContent = "✏️";
+        editBtn.title = "Edit task";
+        editBtn.style.color = t.editBtnColor;
+        editBtn.onclick = e => { e.stopPropagation(); startEdit(task); };
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "icon-btn";
+        delBtn.textContent = "❌";
+        delBtn.title = "Delete task";
+        delBtn.style.color = t.deleteBtnColor;
+        delBtn.onclick = e => { e.stopPropagation(); deleteTask(task.id); };
+
+        li.appendChild(span);
+        li.appendChild(editBtn);
+        li.appendChild(delBtn);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function addTask() {
+    const input = document.getElementById("task-input");
+    const text = input.value.trim();
+    if (!text) return;
+    tasks.push({ id: Date.now(), text, completed: false });
+    input.value = "";
+    saveTasks();
+    render();
+  }
+
+  function toggleTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (task) task.completed = !task.completed;
+    saveTasks();
+    render();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    saveTasks();
+    render();
+  }
+
+  function startEdit(task) {
+    editingId = task.id;
+    render();
+  }
+
+  function saveEdit(id, value) {
+    const text = value.trim();
+    if (!text) return;
+    const task = tasks.find(t => t.id === id);
+    if (task) task.text = text;
+    editingId = null;
+    saveTasks();
+    render();
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    render();
+  }
+
+  document.getElementById("task-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") addTask();
+  });
+
+  loadTasks();
+  applyTheme();
+  render();
+</script>
+</body>
+</html>
